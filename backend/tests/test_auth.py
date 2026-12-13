@@ -126,3 +126,75 @@ def test_password_is_stored_as_secure_hash():
         assert user.password_hash != password
         assert user.password_hash.startswith("$argon2id$")
         assert verify_password(password, user.password_hash)
+
+
+def test_registered_user_can_login():
+    payload = {
+        "email": "customer@example.com",
+        "password": "SecurePass123!",
+    }
+
+    assert client.post(
+        "/api/auth/register", json=payload
+    ).status_code == 201
+
+    response = client.post(
+        "/api/auth/login", json=payload
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
+
+
+def test_login_rejects_incorrect_password():
+    client.post(
+        "/api/auth/register",
+        json={
+            "email": "customer@example.com",
+            "password": "SecurePass123!",
+        },
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "customer@example.com",
+            "password": "IncorrectPassword",
+        },
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_rejects_unknown_user():
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "unknown@example.com",
+            "password": "SecurePass123!",
+        },
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_email_is_case_insensitive():
+    client.post(
+        "/api/auth/register",
+        json={
+            "email": "customer@example.com",
+            "password": "SecurePass123!",
+        },
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "CUSTOMER@example.com",
+            "password": "SecurePass123!",
+        },
+    )
+
+    assert response.status_code == 200
