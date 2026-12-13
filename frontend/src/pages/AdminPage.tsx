@@ -371,7 +371,7 @@ export default function AdminPage() {
                     ...form, category: e.target.value,
                   })}
                 >
-                  {['concert', 'conference', 'sports', 'theatre']
+                  {['concert', 'movie', 'comedy', 'sports', 'theatre', 'conference', 'festival', 'workshop']
                     .map(category => (
                       <option key={category}>{category}</option>
                     ))}
@@ -473,5 +473,6 @@ export default function AdminPage() {
     </main>
   )
 }
+
 
 

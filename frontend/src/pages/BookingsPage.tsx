@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useCurrentTime } from '../hooks/useCurrentTime'
+import { useEffect, useState } from 'react'
 import {
   Ticket, CalendarDays, ArrowUpRight, CheckCircle2, XCircle,
 } from 'lucide-react'
@@ -13,6 +14,7 @@ const currency = (value: string) =>
   }).format(Number(value))
 
 export default function BookingsPage() {
+  const now = useCurrentTime()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
@@ -130,7 +132,7 @@ export default function BookingsPage() {
             const canCancel =
               booking.status === 'confirmed' &&
               event !== undefined &&
-              new Date(event.event_datetime).getTime() > Date.now()
+              new Date(event.event_datetime).getTime() > now
 
             return (
               <article className="booking-ticket" key={booking.id}>
@@ -187,3 +189,4 @@ export default function BookingsPage() {
     </main>
   )
 }
+

@@ -1,4 +1,6 @@
-﻿import { Navigate, Route, Routes, NavLink } from 'react-router-dom'
+﻿import ProfileAvatar from './components/ProfileAvatar'
+import Footer from './components/Footer'
+import { Navigate, Route, Routes, NavLink } from 'react-router-dom'
 import { Compass, Ticket, LogOut, LayoutDashboard } from 'lucide-react'
 import { useAuth } from './context/AuthContext'
 import AuthPage from './pages/AuthPage'
@@ -46,9 +48,7 @@ export default function App() {
         </nav>
 
         <div className="account-actions">
-          <div className="avatar">
-            {user.email[0].toUpperCase()}
-          </div>
+          <ProfileAvatar key={user.id} user={user} />
           <button aria-label="Sign out" onClick={logout}>
             <LogOut size={19} />
           </button>
@@ -66,13 +66,11 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      <footer className="site-footer">
-        <strong>InLine.</strong>
-        <span>Made for experiences.</span>
-        <span>2026</span>
-      </footer>
+      <Footer />
     </>
   )
 }
+
+
 
 

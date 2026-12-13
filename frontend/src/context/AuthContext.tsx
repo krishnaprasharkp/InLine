@@ -23,11 +23,10 @@ export function AuthProvider({
   children: ReactNode
 }) {
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => Boolean(sessionStorage.getItem('inline_token')))
 
   useEffect(() => {
     if (!sessionStorage.getItem('inline_token')) {
-      setLoading(false)
       return
     }
 
@@ -84,3 +83,4 @@ export function useAuth() {
 
   return context
 }
+
