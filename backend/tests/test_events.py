@@ -248,3 +248,119 @@ def test_admin_can_add_seats(
 
     assert response.status_code == 200
     assert response.json()["seats_available"] == 150
+
+
+def test_event_with_bookings_cannot_be_deleted(
+    admin_headers, customer_headers, event_payload
+):
+    created = client.post(
+        "/api/events",
+        json=event_payload,
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    event_id = created.json()["id"]
+
+    booked = client.post(
+        f"/api/events/{event_id}/book",
+        json={"tickets": 2},
+        headers=customer_headers,
+    )
+    assert booked.status_code == 201
+
+    response = client.delete(
+        f"/api/events/{event_id}",
+        headers=admin_headers,
+    )
+
+    assert response.status_code == 409
+
+
+def test_stale_event_update_cannot_restore_booked_seats(
+    admin_headers, customer_headers, event_payload
+):
+    created = client.post(
+        "/api/events",
+        json=event_payload,
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    event_id = created.json()["id"]
+
+    booked = client.post(
+        f"/api/events/{event_id}/book",
+        json={"tickets": 2},
+        headers=customer_headers,
+    )
+    assert booked.status_code == 201
+
+    response = client.put(
+        f"/api/events/{event_id}",
+        json={**event_payload, "name": "Updated Summit"},
+        headers=admin_headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 98
+
+
+def test_duplicate_event_code_on_update_is_rejected(
+    admin_headers, event_payload
+):
+    first = client.post(
+        "/api/events",
+        json=event_payload,
+        headers=admin_headers,
+    )
+    assert first.status_code == 201
+
+    second = client.post(
+        "/api/events",
+        json={**event_payload, "event_code": "INL-002"},
+        headers=admin_headers,
+    )
+    assert second.status_code == 201
+
+    response = client.put(
+        f"/api/events/{second.json()['id']}",
+        json=event_payload,
+        headers=admin_headers,
+    )
+
+    assert response.status_code == 409
+
+
+def test_search_by_venue_and_price(
+    admin_headers, customer_headers, event_payload
+):
+    assert client.post(
+        "/api/events",
+        json=event_payload,
+        headers=admin_headers,
+    ).status_code == 201
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "venue": "bengaluru",
+            "min_price": 400,
+            "max_price": 500,
+        },
+        headers=customer_headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+
+
+def test_invalid_price_range_is_rejected(customer_headers):
+    response = client.get(
+        "/api/events/search",
+        params={
+            "min_price": 1000,
+            "max_price": 100,
+        },
+        headers=customer_headers,
+    )
+
+    assert response.status_code == 422
