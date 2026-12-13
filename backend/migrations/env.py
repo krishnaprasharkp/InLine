@@ -1,7 +1,7 @@
 ﻿from logging.config import fileConfig
 
 from alembic import context
-
+from app.models.rate_limit import AuthRateLimit
 from app.core.database import Base, engine
 from app.models.user import User
 from app.models.event import Event
