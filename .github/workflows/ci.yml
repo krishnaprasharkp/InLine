@@ -38,6 +38,7 @@ jobs:
     env:
       DATABASE_URL: postgresql+psycopg://inline:inline_ci@localhost:5434/inline
       JWT_SECRET: ci-only-testing-secret-not-for-production
+      RATE_LIMIT_SECRET: "ci-only-rate-limiting-secret-not-for-production"
 
     defaults:
       run:
