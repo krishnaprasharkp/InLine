@@ -16,6 +16,10 @@ class DuplicateEventCodeError(Exception):
     pass
 
 
+class EventHasBookingsError(Exception):
+    pass
+
+
 class InventoryLimitError(Exception):
     pass
 
@@ -126,7 +130,7 @@ def update_event(
 ) -> Event:
     event = get_event(db, event_id, lock=True)
 
-    for key, value in data.model_dump().items():
+    for key, value in data.model_dump(exclude={"seats_available"}).items():
         setattr(event, key, value)
 
     commit_event(db)
@@ -139,7 +143,16 @@ def delete_event(db: Session, event_id: int):
     event = get_event(db, event_id, lock=True)
 
     db.delete(event)
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+
+        if getattr(exc.orig, "sqlstate", None) == "23503":
+            raise EventHasBookingsError() from None
+
+        raise
 
 
 def add_seats(
@@ -173,3 +186,4 @@ def add_seats(
     db.commit()
 
     return event
+

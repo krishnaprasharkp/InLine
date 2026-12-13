@@ -148,6 +148,12 @@ def delete_event(
             detail="Event not found",
         ) from None
 
+    except service.EventHasBookingsError:
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete an event with booking history",
+        ) from None
+
     return Response(status_code=204)
 
 
@@ -177,3 +183,4 @@ def add_seats(
             status_code=409,
             detail="Seat inventory limit exceeded",
         ) from None
+
