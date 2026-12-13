@@ -198,3 +198,35 @@ def test_login_email_is_case_insensitive():
     )
 
     assert response.status_code == 200
+
+
+def test_authenticated_user_can_view_profile():
+    payload = {
+        "email": "customer@example.com",
+        "password": "SecurePass123!",
+    }
+
+    assert client.post(
+        "/api/auth/register", json=payload
+    ).status_code == 201
+
+    login = client.post(
+        "/api/auth/login", json=payload
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+
+    response = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == payload["email"]
+    assert response.json()["role"] == "customer"
+    assert "password_hash" not in response.json()
+
+
+def test_profile_requires_authentication():
+    assert client.get("/api/auth/me").status_code == 401
