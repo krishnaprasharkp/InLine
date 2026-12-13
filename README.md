@@ -7,9 +7,9 @@ quality checks.
 Developed for the Incubyte Software Craftsperson Apprenticeship assessment.
 
 [![CI](https://github.com/krishnaprasharkp/InLine/actions/workflows/ci.yml/badge.svg)](https://github.com/krishnaprasharkp/InLine/actions/workflows/ci.yml)
-![Backend Tests](https://img.shields.io/badge/backend_tests-59_passed-brightgreen)
+![Backend Tests](https://img.shields.io/badge/backend_tests-62_passed-brightgreen)
 ![Frontend Tests](https://img.shields.io/badge/frontend_tests-32_passed-brightgreen)
-![Backend Coverage](https://img.shields.io/badge/backend_coverage-95%25-brightgreen)
+![Backend Coverage](https://img.shields.io/badge/backend_coverage-94%25-brightgreen)
 
 ![InLine homepage](docs/screenshots/homepage.png)
 
@@ -188,7 +188,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 Replace the JWT_SECRET placeholder in `.env` with the generated value.
-Do not commit the resulting `.env` file.
+Generate a second, independent secret using the same command and set RATE_LIMIT_SECRET in `.env`. Do not commit the resulting `.env` file.
 
 ### 3. Start PostgreSQL
 
@@ -452,10 +452,10 @@ Recorded on 13 December 2026.
 
 | Metric | Result |
 |---|---:|
-| Backend tests | 59 passed |
+| Backend tests | 62 passed |
 | Frontend tests | 32 passed |
-| Total automated tests | 91 passed |
-| Backend statement coverage | 95% |
+| Total automated tests | 94 passed |
+| Backend statement coverage | 94% |
 | ESLint errors | 0 |
 | Production build | Passed |
 
@@ -484,6 +484,7 @@ The first CI run completed successfully in approximately one minute.
 
 ## Security
 
+- PostgreSQL-backed fixed-window authentication rate limiting, with account and IP counters, HMAC-derived identities, atomic updates, HTTP 429 and Retry-After.
 - Argon2 password hashing.
 - Signed JWT authentication with expiration.
 - Database-backed role authorization.
@@ -497,8 +498,11 @@ Gitleaks 8.30.1 scanned the initial 22 commits and detected no
 secrets. This is evidence of secret-scanning results, not a
 comprehensive security certification.
 
+The rate-limiting RED/GREEN commits are `c9d8395` and `c138077`. Three API-level rate-limit tests passed locally, alongside the full 62-test backend regression suite. Rate-limiter concurrency, restart persistence and failure handling have not been independently validated.
+
 ## Known Limitations
 
+- Fixed-window throttling permits boundary bursts and account throttling can temporarily affect legitimate users. Expired-counter cleanup exists as a helper but is not scheduled. Proxy trust configuration requires deployment-specific review.
 - Profile pictures are stored in browser LocalStorage and do not
   synchronize across devices.
 - Category imagery is illustrative rather than official event artwork.
